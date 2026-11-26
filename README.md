@@ -185,6 +185,29 @@ not a prediction result.
 
 ![Equity after costs](docs/assets/backtest_equity.png)
 
+## Cross-sectional experiment (negative)
+
+The second target asks "which ticker will do better" instead of "will the
+market go up": each day, is this ticker in the top half by its next 5-day
+return? The strategy holds the top two for five days, rebalanced every five.
+
+| Metric | Value |
+|---|---|
+| Ranking AUC | 0.494 |
+| Top-2 hit rate | 47.7% (coin flip = 50%) |
+| Total return, 5 bps | 32.4% |
+| Sharpe, 5 bps | 0.50 |
+| Max drawdown, 5 bps | -29.4% |
+| Equal-weight buy & hold | 91.2%, Sharpe 1.13, -20.7% |
+
+Ranking four highly correlated index ETFs is close to noise: the model picks
+the top two and still loses to simply holding all four, with a deeper drawdown.
+With this universe and these features, neither absolute nor relative timing has
+an edge. The next honest step is a wider universe with real cross-sectional
+dispersion — sectors or single names — not more tuning on four ETFs.
+
+![Cross-sectional equity](docs/assets/cross_sectional_equity.png)
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)
@@ -202,6 +225,7 @@ not a prediction result.
 - [x] BigQuery ML baseline (sandbox, no billing account)
 - [x] Regime and cross-sectional features
 - [x] Cost-aware backtest (underperforms buy & hold)
+- [x] Cross-sectional ranking experiment (no edge on four ETFs)
 - [ ] Vertex AI custom training
 - [ ] Vertex AI custom training
 - [ ] Vertex Pipelines + Cloud Build
