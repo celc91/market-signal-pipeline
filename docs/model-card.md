@@ -60,6 +60,8 @@ forward return is excluded from training inputs.
 ## Ethical and legal considerations
 
 - Not investment advice. Do not deploy with real capital.
+- The cost-aware backtest (2023-2026, 5 bps per side) returns 46% versus 91%
+  for buy-and-hold, with a lower Sharpe. The model does not beat the market.
 - Yahoo Finance terms apply to the data; the repository ships no market data.
 - Predictions should never be presented as guaranteed returns.
 

@@ -164,6 +164,27 @@ close to a coin flip and the naive rule still wins on accuracy. The next
 iterations test other horizons and a pure cross-sectional ranking target. If
 nothing beats the baseline, this repo will say so.
 
+## Backtest net of costs
+
+Same model, same holdout: signal at the close, entry at the next open, five-day
+hold, one position per ticker, 447 trades, 58% of days invested.
+
+| Cost (bps per side) | Total return | CAGR | Sharpe | Max drawdown |
+|---|---|---|---|---|
+| 0 | 63.2% | 13.6% | 1.08 | -11.9% |
+| 2 | 56.1% | 12.3% | 0.99 | -12.1% |
+| 5 | 46.0% | 10.3% | 0.85 | -12.6% |
+| 10 | 30.5% | 7.2% | 0.62 | -13.7% |
+| **Buy & hold** | **91.2%** | **18.4%** | **1.13** | **-20.7%** |
+
+The strategy trails buy-and-hold at every cost level and has a lower Sharpe.
+What it captures is market drift while invested, not alpha: the breakeven cost
+(22.9 bps per side) is high only because the gross edge is beta. The one honest
+argument in its favour is a smaller drawdown, which is a risk-management result,
+not a prediction result.
+
+![Equity after costs](docs/assets/backtest_equity.png)
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)
@@ -180,7 +201,8 @@ nothing beats the baseline, this repo will say so.
 - [x] Local baseline with honest evaluation
 - [x] BigQuery ML baseline (sandbox, no billing account)
 - [x] Regime and cross-sectional features
-- [ ] Evaluation report and cost-aware backtest
+- [x] Cost-aware backtest (underperforms buy & hold)
+- [ ] Vertex AI custom training
 - [ ] Vertex AI custom training
 - [ ] Vertex Pipelines + Cloud Build
 - [ ] Model Registry, batch/online serving
