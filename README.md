@@ -106,6 +106,11 @@ not available. `bq load` and `CREATE MODEL` work, which is all this pipeline
 needs. Training a model on the current table processes ~30 GB, so keep an eye
 on the monthly quota.
 
+> **Partitioning caveat:** the sandbox enforces a 60-day *partition* expiration.
+> A date-partitioned table silently drops every month older than that, which
+> would leave two months of history. This repo therefore loads the table
+> unpartitioned; add `PARTITION BY date` once billing is enabled.
+
 ```bash
 bq mk --dataset --location=US "$GCP_PROJECT:market_signals"
 bq load --source_format=PARQUET "$GCP_PROJECT:market_signals.features" data/processed/features.parquet
@@ -136,9 +141,16 @@ Local baseline before BigQuery ML, temporal split at 2022-12-31:
 | Model | AUC | Log loss | Accuracy | Precision top 10% |
 |---|---|---|---|---|
 | Naive (always up) | 0.500 | — | 0.575 | 0.575 |
-| Logistic regression | 0.497 | 0.694 | 0.485 | 0.589 |
-| Hist. gradient boosting | 0.494 | 0.701 | 0.549 | 0.587 |
-| BigQuery ML (boosted trees) | 0.498 | 0.714 | 0.494 | — |
+| Logistic regression | 0.511 | 0.692 | 0.512 | 0.587 |
+| Hist. gradient boosting | 0.520 | 0.694 | 0.544 | 0.667 |
+| BigQuery ML v1 (price features) | 0.498 | 0.714 | 0.494 | — |
+| BigQuery ML v2 (regime features) | 0.506 | 0.725 | 0.502 | — |
+
+Regime features — volatility vs its one-year median, drawdown from the
+one-year high, 200-day trend, cross-sectional rank and market dispersion —
+moved the local model from 0.494 to 0.520 AUC and top-decile precision from
+0.575 to 0.667. The lift is small, but it is the first one that survives an
+untouched holdout.
 
 ![ROC AUC by model](docs/assets/model_auc.png)
 
@@ -147,10 +159,10 @@ Local baseline before BigQuery ML, temporal split at 2022-12-31:
 Train: 12,892 rows. Test: 3,872 rows (2023-01-03 → 2026-11-10). Positive rate: 57.5%.
 
 These numbers are the point of the project: the pipeline runs end to end and
-the evaluation is honest. With these features and a 5-day horizon, both models
-are indistinguishable from a coin flip and the naive rule wins on accuracy.
-The next iterations test regime features, other horizons and a cross-sectional
-ranking target. If nothing beats the baseline, this repo will say so.
+the evaluation is honest. Even after adding regime features, both models are
+close to a coin flip and the naive rule still wins on accuracy. The next
+iterations test other horizons and a pure cross-sectional ranking target. If
+nothing beats the baseline, this repo will say so.
 
 ## Documentation
 
@@ -167,6 +179,7 @@ ranking target. If nothing beats the baseline, this repo will say so.
 - [x] Feature engineering (Python + SQL)
 - [x] Local baseline with honest evaluation
 - [x] BigQuery ML baseline (sandbox, no billing account)
+- [x] Regime and cross-sectional features
 - [ ] Evaluation report and cost-aware backtest
 - [ ] Vertex AI custom training
 - [ ] Vertex Pipelines + Cloud Build

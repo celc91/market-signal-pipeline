@@ -61,6 +61,13 @@ def add_features(frame: pd.DataFrame) -> pd.DataFrame:
     out["range_pct"] = (out["high"] - out["low"]) / close
     out["gap_pct"] = out["open"] / close.shift(1) - 1
 
+    # Regime features: where are we relative to the last year?
+    out["vol_regime_252"] = (
+        out["vol_20"] / out["vol_20"].rolling(252, min_periods=120).median()
+    )
+    out["drawdown_252"] = close / close.rolling(252, min_periods=120).max() - 1
+    out["trend_200"] = close / close.rolling(200, min_periods=150).mean() - 1
+
     dates = pd.to_datetime(out["date"])
     out["day_of_week"] = dates.dt.day_of_week
     out["month"] = dates.dt.month
@@ -95,6 +102,11 @@ def build_features(prices: pd.DataFrame) -> pd.DataFrame:
         raise ValueError("No ticker had enough rows to build features")
 
     features = pd.concat(frames, ignore_index=True)
+
+    # Cross-sectional features: relative strength and market dispersion.
+    features["rank_ret_1d"] = features.groupby("date")["ret_1d"].rank(pct=True)
+    features["dispersion_1d"] = features.groupby("date")["ret_1d"].transform("std")
+
     feature_columns = [
         "ret_1d",
         "log_ret_1d",
@@ -105,6 +117,11 @@ def build_features(prices: pd.DataFrame) -> pd.DataFrame:
         "volume_z_20",
         "range_pct",
         "gap_pct",
+        "vol_regime_252",
+        "drawdown_252",
+        "trend_200",
+        "rank_ret_1d",
+        "dispersion_1d",
         "day_of_week",
         "month",
     ]

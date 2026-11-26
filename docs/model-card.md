@@ -35,11 +35,19 @@ forward return is excluded from training inputs.
 ## Evaluation
 
 - **Split:** temporal. Train ≤ 2022-12-31; test 2023-01-03 → 2026-11-10 (3,872 rows).
-- **Metrics:** ROC AUC 0.498, log loss 0.714, accuracy 0.494, precision 0.575,
-  recall 0.464, F1 0.513.
+- **Metrics (v0.2):** ROC AUC 0.506, log loss 0.725, accuracy 0.502, precision 0.586,
+  recall 0.460, F1 0.515. Local gradient boosting reaches 0.520 AUC and 0.667
+  precision on the top decile.
 - **Baseline:** always-up rule, accuracy 0.575.
-- **Interpretation:** no measurable edge. The model is statistically
-  indistinguishable from a coin flip on this holdout.
+- **Interpretation:** a small lift over v0.1 after adding regime features, but
+  still economically meaningless and not enough to trade.
+
+## Version history
+
+| Version | Features | AUC (BQML) | AUC (local HGB) |
+|---|---|---|---|
+| v0.1 | 11 price/technical features | 0.498 | 0.494 |
+| v0.2 | + vol regime, drawdown, 200-day trend, cross-sectional rank and dispersion | 0.506 | 0.520 |
 
 ## Limitations
 

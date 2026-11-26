@@ -26,6 +26,11 @@
 | ret_1d | FLOAT | close / previous close - 1 |
 | vol_20 | FLOAT | 20-day realised volatility, annualised |
 | rsi_14 | FLOAT | Wilder RSI |
+| vol_regime_252 | FLOAT | 20-day vol / its one-year median |
+| drawdown_252 | FLOAT | distance from the one-year high |
+| trend_200 | FLOAT | close vs 200-day moving average |
+| rank_ret_1d | FLOAT | daily return percentile across the universe |
+| dispersion_1d | FLOAT | cross-sectional std of daily returns |
 | fwd_ret | FLOAT | close[t+5] / close[t] - 1 |
 | label | INT64 | 1 if fwd_ret > 0 |
 

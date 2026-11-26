@@ -33,6 +33,11 @@ FEATURES = [
     "volume_z_20",
     "range_pct",
     "gap_pct",
+    "vol_regime_252",
+    "drawdown_252",
+    "trend_200",
+    "rank_ret_1d",
+    "dispersion_1d",
     "day_of_week",
     "month",
 ]
